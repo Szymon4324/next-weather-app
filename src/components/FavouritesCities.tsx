@@ -29,7 +29,6 @@ export default function FavouriteCities({ cities, onSelectCity }: FavouriteCitie
     content = <ul className="favourite-list">{listItems}</ul>;
   }
 
-  // --- CZYSTY RETURN ---
   return (
     <div className="favourite-section">
       <h2 className="favourite-title">⭐ Ulubione</h2>
