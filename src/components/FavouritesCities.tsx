@@ -1,11 +1,14 @@
 import React from "react";
-
+import { GoArrowRight } from "react-icons/go";
 interface FavouriteCitiesProps {
   cities: string[];
   onSelectCity: (city: string) => void;
 }
 
-export default function FavouriteCities({ cities, onSelectCity }: FavouriteCitiesProps) {
+export default function FavouriteCities({
+  cities,
+  onSelectCity,
+}: FavouriteCitiesProps) {
   let content = null;
 
   if (cities.length === 0) {
@@ -22,7 +25,9 @@ export default function FavouriteCities({ cities, onSelectCity }: FavouriteCitie
         onClick={() => onSelectCity(city)}
       >
         <span className="favourite-city-name">{city}</span>
-        <span className="favourite-arrow">➡️</span>
+        <span className="favourite-arrow">
+          <GoArrowRight color="##16a34a" size="20px" />
+        </span>
       </li>
     ));
 

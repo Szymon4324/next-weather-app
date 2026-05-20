@@ -1,3 +1,18 @@
+import {
+  Sun,
+  Moon,
+  CloudSun,
+  CloudMoon,
+  Cloud,
+  Cloudy,
+  CloudDrizzle,
+  CloudRain,
+  CloudLightning,
+  CloudSnow,
+  CloudFog,
+} from "lucide-react";
+import { useSettings } from "@/app/hooks/useSettings"; 
+
 export interface CurrentWeatherInfo {
   name: string;
   main: {
@@ -19,23 +34,46 @@ interface CurrentWeatherProps {
   data: CurrentWeatherInfo;
 }
 
+const getWeatherIcon = (iconCode: string, size = 64) => {
+  switch (iconCode) {
+    case "01d": return <Sun size={size} color="#fbbf24" />;
+    case "01n": return <Moon size={size} color="#94a3b8" />;
+    case "02d": return <CloudSun size={size} color="#fcd34d" />;
+    case "02n": return <CloudMoon size={size} color="#94a3b8" />;
+    case "03d":
+    case "03n": return <Cloud size={size} color="#cbd5e1" />;
+    case "04d":
+    case "04n": return <Cloudy size={size} color="#94a3b8" />;
+    case "09d":
+    case "09n": return <CloudDrizzle size={size} color="#60a5fa" />;
+    case "10d":
+    case "10n": return <CloudRain size={size} color="#3b82f6" />;
+    case "11d":
+    case "11n": return <CloudLightning size={size} color="#a855f7" />;
+    case "13d":
+    case "13n": return <CloudSnow size={size} color="#e2e8f0" />;
+    case "50d":
+    case "50n": return <CloudFog size={size} color="#94a3b8" />;
+    default: return <Sun size={size} color="#fbbf24" />;
+  }
+};
+
 export default function CurrentWeather({ data }: CurrentWeatherProps) {
+  const { formatTemp, formatWind } = useSettings(); 
+
   const city = data.name;
-  const temp = Math.round(data.main.temp);
-  const feelsLike = Math.round(data.main.feels_like);
   const description = data.weather[0].description;
-  const iconUrl = `http://openweathermap.org/img/wn/${data.weather[0].icon}@4x.png`;
-  const wind = Math.round(data.wind.speed * 3.6);
+  const iconCode = data.weather[0].icon;
   const humidity = data.main.humidity;
   const pressure = data.main.pressure;
+
+  const windInKmh = data.wind.speed * 3.6; 
 
   const dateStr = new Date().toLocaleDateString("pl-PL", {
     weekday: "long",
     day: "numeric",
     month: "long",
   });
-
-
 
   return (
     <section className="current-weather">
@@ -45,13 +83,10 @@ export default function CurrentWeather({ data }: CurrentWeatherProps) {
           {dateStr}
         </p>
         <div className="temperature-container">
-          <img src={iconUrl} alt="ikona pogody" className="weather-icon-img" />
-          <span className="temperature-large">{temp}°C</span>
+          {getWeatherIcon(iconCode, 72)}
+          <span className="temperature-large"> {formatTemp(data.main.temp)}</span>
         </div>
-        <p
-          className="weather-description"
-          style={{ textTransform: "capitalize" }}
-        >
+        <p className="weather-description" style={{ textTransform: "capitalize" }}>
           {description}
         </p>
       </div>
@@ -59,19 +94,19 @@ export default function CurrentWeather({ data }: CurrentWeatherProps) {
       <div className="weather-details">
         <div className="detail-row">
           <span className="detail-label">Odczuwalna:</span>
-          <span className="detail-value">{feelsLike}°C</span>
+          <span className="detail-value"> {formatTemp(data.main.feels_like)}</span>
         </div>
         <div className="detail-row">
           <span className="detail-label">Wiatr:</span>
-          <span className="detail-value">{wind} km/h</span>
+          <span className="detail-value"> {formatWind(windInKmh)}</span>
         </div>
         <div className="detail-row">
           <span className="detail-label">Wilgotność:</span>
-          <span className="detail-value">{humidity}%</span>
+          <span className="detail-value"> {humidity}%</span>
         </div>
         <div className="detail-row">
           <span className="detail-label">Ciśnienie:</span>
-          <span className="detail-value">{pressure} hPa</span>
+          <span className="detail-value"> {pressure} hPa</span>
         </div>
       </div>
     </section>

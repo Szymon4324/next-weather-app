@@ -1,4 +1,6 @@
 import { FormEvent } from "react";
+import { CitySuggestion } from "@/app/hooks/useWeather";
+import { BiSolidHeart } from "react-icons/bi";
 
 interface NavbarProps {
   searchQuery: string;
@@ -7,6 +9,10 @@ interface NavbarProps {
   isFavourite: boolean;
   onToggleFavourite: () => void;
   cityLoaded: boolean;
+  suggestions: CitySuggestion[];
+  showDropDown: boolean;
+  onSelectSuggestion: (suggestion: CitySuggestion) => void;
+  onLocate: () => void;
 }
 
 export default function Navbar({
@@ -16,6 +22,10 @@ export default function Navbar({
   isFavourite,
   onToggleFavourite,
   cityLoaded,
+  suggestions,
+  showDropDown,
+  onSelectSuggestion,
+  onLocate,
 }: NavbarProps) {
   return (
     <nav className="navbar">
@@ -24,19 +34,42 @@ export default function Navbar({
           <span>☁️</span> WeatherApp
         </div>
 
-        <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-          <form onSubmit={onSearch} className="search-form">
-            <input
-              type="text"
-              placeholder="Wyszukaj miasto..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="search-input"
-            />
-            <button type="submit" className="search-button">
-              Szukaj
-            </button>
-          </form>
+        <div className="nav-actions">
+          <div className="search-container">
+            <form onSubmit={onSearch} className="search-form">
+              <button
+                type="button"
+                className="locate-button"
+                onClick={onLocate}
+                title="Użyj mojej lokalizacji"
+              >
+                📍
+              </button>
+              <input
+                type="text"
+                placeholder="Wyszukaj miasto..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="search-input"
+              />
+              <button type="submit" className="search-button">
+                Szukaj
+              </button>
+            </form>
+            {showDropDown && suggestions.length > 0 && (
+              <ul className="suggestions-dropdown">
+                {suggestions.map((suggestion, index) => (
+                  <li
+                    key={index}
+                    onClick={() => onSelectSuggestion(suggestion)}
+                    className="suggestion-item"
+                  >
+                    {suggestion.name}, {suggestion.country}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
 
           <button
             suppressHydrationWarning
